@@ -18,7 +18,7 @@ const AnswerQuestionInputSchema = z.object({
 
 export type AnswerQuestionInput = z.infer<typeof AnswerQuestionInputSchema>;
 
-export async function answerQuestion(input: AnswerQuestion_Input): Promise<string> {
+export async function answerQuestion(input: AnswerQuestionInput): Promise<string> {
   return await chatFlow(input);
 }
 
@@ -49,10 +49,3 @@ const chatFlow = ai.defineFlow(
     return output!;
   }
 );
-
-// This is a temporary workaround to satisfy the "use server" constraint.
-// The type is defined here to be used in the exported async function.
-type AnswerQuestion_Input = {
-    question: string;
-    sensorData: string;
-};
