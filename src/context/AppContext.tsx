@@ -31,7 +31,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
 
     try {
-      const response = await fetch('https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json');
+      const response = await fetch('https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_logs.json');
       if (!response.ok) {
         throw new Error(`Network response was not ok: ${response.statusText}`);
       }
