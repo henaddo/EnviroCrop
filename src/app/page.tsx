@@ -10,8 +10,9 @@ import DataTable from '@/components/dashboard/data-table';
 import { Leaf, Thermometer, Droplets, Database } from 'lucide-react';
 
 const DashboardContent = () => {
-  const { filteredData } = useAppContext();
-  const latestData = filteredData && filteredData.length > 0 ? filteredData[0] : undefined;
+  const { filteredData, connectionStatus } = useAppContext();
+  const latestData = filteredData.length > 0 ? filteredData[0] : undefined;
+  const isLoading = connectionStatus === 'connecting' && filteredData.length === 0;
 
   const statCards = [
     {
@@ -61,6 +62,7 @@ const DashboardContent = () => {
               Icon={card.Icon}
               description={card.description}
               threshold={card.threshold}
+              isLoading={isLoading}
             />
           ))}
         </div>

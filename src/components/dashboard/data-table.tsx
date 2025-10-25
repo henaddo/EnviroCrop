@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -14,7 +15,8 @@ import { useAppContext } from "@/context/AppContext";
 import { Skeleton } from "../ui/skeleton";
 
 export default function DataTable() {
-  const { filteredData } = useAppContext();
+  const { filteredData, connectionStatus } = useAppContext();
+  const isLoading = connectionStatus === 'connecting' && filteredData.length === 0;
 
   return (
     <Card>
@@ -35,7 +37,17 @@ export default function DataTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData ? (
+              {isLoading ? (
+                Array.from({ length: 10 }).map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                    </TableRow>
+                ))
+              ) : filteredData.length > 0 ? (
                 filteredData.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium">
@@ -48,17 +60,6 @@ export default function DataTable() {
                   </TableRow>
                 ))
               ) : (
-                Array.from({ length: 10 }).map((_, i) => (
-                    <TableRow key={i}>
-                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                    </TableRow>
-                ))
-              )}
-               {filteredData && filteredData.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center">
                     No data available for the selected range.

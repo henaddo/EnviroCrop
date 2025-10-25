@@ -15,17 +15,16 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function SoilMoistureChart() {
-  const { filteredData } = useAppContext();
+  const { filteredData, connectionStatus } = useAppContext();
+  const isLoading = connectionStatus === 'connecting' && filteredData.length === 0;
 
   const chartData = filteredData
-    ? filteredData
-        .slice(0, 100)
-        .reverse()
-        .map(d => ({
-          datetime: new Date(d.datetime).toLocaleTimeString(),
-          soil_moisture_percent: d.soil_moisture_percent,
-        }))
-    : [];
+    .slice(0, 100)
+    .reverse()
+    .map(d => ({
+      datetime: new Date(d.datetime).toLocaleTimeString(),
+      soil_moisture_percent: d.soil_moisture_percent,
+    }));
 
   return (
     <Card>
@@ -35,7 +34,9 @@ export default function SoilMoistureChart() {
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
-        {filteredData ? (
+        {isLoading ? (
+           <Skeleton className="h-full w-full" />
+          ) : (
           <ChartContainer config={chartConfig} className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
@@ -63,8 +64,6 @@ export default function SoilMoistureChart() {
               </LineChart>
             </ResponsiveContainer>
           </ChartContainer>
-          ) : (
-            <Skeleton className="h-full w-full" />
           )}
         </div>
       </CardContent>

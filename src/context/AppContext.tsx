@@ -4,11 +4,11 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { SensorData, ConnectionStatus } from '@/lib/types';
-import { useToast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/use-toast";
 
 interface AppContextType {
-  sensorData: SensorData[] | null;
-  filteredData: SensorData[] | null;
+  sensorData: SensorData[];
+  filteredData: SensorData[];
   connectionStatus: ConnectionStatus;
   dateRange: DateRange | undefined;
   setDateRange: (range: DateRange | undefined) => void;
@@ -17,8 +17,8 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [sensorData, setSensorData] = useState<SensorData[] | null>(null);
-  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
+  const [sensorData, setSensorData] = useState<SensorData[]>([]);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
@@ -43,7 +43,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setSensorData(dataArray);
         setConnectionStatus('connected');
       } else {
-        // If data is null or empty, consider it connected but with no data.
         setSensorData([]);
         setConnectionStatus('connected');
       }
@@ -66,7 +65,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [fetchData]);
 
   const filteredData = useMemo(() => {
-    if (!sensorData) return null;
     if (!dateRange || (!dateRange.from && !dateRange.to)) {
       return sensorData;
     }

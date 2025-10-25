@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -16,9 +17,10 @@ interface StatCardProps {
     field: string;
     type?: 'high' | 'low';
   };
+  isLoading?: boolean;
 }
 
-export default function StatCard({ title, value, unit, Icon, description, threshold }: StatCardProps) {
+export default function StatCard({ title, value, unit, Icon, description, threshold, isLoading }: StatCardProps) {
   const isAboveThreshold = threshold && value !== undefined && (
     (threshold.type === 'low') ? value < threshold.normal : value > threshold.normal
   );
@@ -35,13 +37,15 @@ export default function StatCard({ title, value, unit, Icon, description, thresh
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        {value !== undefined ? (
+        {isLoading ? (
+            <Skeleton className="h-8 w-3/4" />
+        ) : value !== undefined ? (
           <div className="text-2xl font-bold">
             {value.toFixed(1)}
             {unit}
           </div>
         ) : (
-          <Skeleton className="h-8 w-3/4" />
+           <div className="text-2xl font-bold">-</div>
         )}
         <p className="text-xs text-muted-foreground">{description}</p>
       </CardContent>
