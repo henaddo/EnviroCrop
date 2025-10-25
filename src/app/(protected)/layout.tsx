@@ -15,7 +15,7 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
   useEffect(() => {
     // If auth state is not loading and there's no user, redirect to login
     if (!isUserLoading && !user) {
-      router.replace('/login');
+      router.replace('/');
     }
   }, [user, isUserLoading, router]);
 
