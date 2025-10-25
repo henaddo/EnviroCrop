@@ -2,7 +2,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff } from "lucide-react"
+import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, MessageSquare, User } from "lucide-react"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
 
@@ -61,7 +61,7 @@ const CurrentDateTime = () => {
   return (
     <div className="hidden items-center gap-2 text-sm font-medium text-muted-foreground lg:flex">
       <span>{format(dateTime, "PPP")}</span>
-      <span className="font-bold">{format(dateTime, "p")}</span>
+      <span className="font-bold">{format(dateTime, "pp")}</span>
     </div>
   );
 };
@@ -151,6 +151,12 @@ export default function DashboardHeader() {
             <Button variant="outline" size="icon" onClick={handlePrint} aria-label="Print Data">
                 <Printer className="h-4 w-4" />
             </Button>
+            <Button variant="outline" size="icon" aria-label="Messages">
+              <MessageSquare className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Authentication">
+              <User className="h-4 w-4" />
+            </Button>
         </div>
       </div>
        <div className="flex lg:hidden items-center gap-2">
@@ -165,6 +171,8 @@ export default function DashboardHeader() {
                     <DateRangePicker />
                     <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4"/> Export</Button>
                     <Button variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print</Button>
+                    <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4"/> Messages</Button>
+                    <Button variant="outline"><User className="mr-2 h-4 w-4"/> Authenticate</Button>
                 </div>
             </PopoverContent>
          </Popover>
