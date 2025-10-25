@@ -20,7 +20,6 @@ export function Logo({ className }: { className?: string }) {
             <path d="M6.2 4.7c1 1 1.5 2.3 1.8 3.3" />
             <path d="M17.8 4.7c-1 1-1.5 2.3-1.8 3.3" />
         </svg>
-      <span className="font-headline">EnviroCrop Analyzer</span>
     </div>
   );
 }

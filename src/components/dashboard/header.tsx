@@ -2,7 +2,8 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, LogOut, User } from "lucide-react"
+import Link from "next/link"
+import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, LogOut, User, Settings, Moon, Sun } from "lucide-react"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
 
@@ -11,7 +12,6 @@ import { exportToCsv, getFormattedTimestamp } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Logo } from "@/components/logo"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
 import { getAuth, signOut } from "firebase/auth"
@@ -25,6 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { ModeToggle } from "../mode-toggle"
+import { Logo } from "../logo"
 
 
 const ConnectionStatusIndicator = () => {
@@ -166,8 +168,18 @@ const UserProfileButton = () => {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{user?.displayName || 'My Account'}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Profile</DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <User className="mr-2 h-4 w-4" />
+              Profile
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/settings">
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
@@ -208,7 +220,10 @@ export default function DashboardHeader() {
 
   return (
     <header className="no-print sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
-      <Logo className="text-xl" />
+      <div className="flex items-center gap-2">
+        <Logo />
+        <span className="hidden text-xl font-bold text-primary sm:inline-block">EnviroCrop Analyzer</span>
+      </div>
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
         <div className="ml-auto flex items-center gap-4">
             <CurrentDateTime />
@@ -222,10 +237,12 @@ export default function DashboardHeader() {
             <Button variant="outline" size="icon" onClick={handlePrint} aria-label="Print Data">
                 <Printer className="h-4 w-4" />
             </Button>
+            <ModeToggle />
             <UserProfileButton />
         </div>
       </div>
-       <div className="flex lg:hidden items-center gap-2">
+       <div className="flex lg:hidden items-center gap-2 ml-auto">
+         <ModeToggle />
          <Popover>
             <PopoverTrigger asChild>
                 <Button variant="outline" size="icon">
