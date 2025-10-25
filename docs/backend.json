@@ -1,42 +1,74 @@
 {
   "entities": {
-    "User": {
+    "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "User",
+      "title": "User Profile",
       "type": "object",
-      "description": "Represents a user account within the EnviroCrop Analyzer application.",
+      "description": "Represents a user's profile information.",
       "properties": {
-        "id": {
+        "displayName": {
           "type": "string",
-          "description": "Unique identifier for the user account."
-        },
-        "username": {
-          "type": "string",
-          "description": "Username for the user account."
+          "description": "The user's display name."
         },
         "email": {
           "type": "string",
-          "description": "Email address for the user account.",
-          "format": "email"
+          "format": "email",
+          "description": "The user's email address."
         },
-        "registrationDate": {
+        "photoURL": {
           "type": "string",
-          "description": "Date and time when the user account was registered.",
-          "format": "date-time"
+          "format": "uri",
+          "description": "URL of the user's profile picture."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the user account was created."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "sensor_data": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Sensor Data",
+      "type": "object",
+      "description": "Represents a single reading from an environmental sensor.",
+      "properties": {
+        "datetime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of the sensor reading."
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Temperature reading in Celsius."
+        },
+        "humidity": {
+          "type": "number",
+          "description": "Humidity reading in percentage."
+        },
+        "soil_moisture_percent": {
+          "type": "number",
+          "description": "Soil moisture reading as a percentage."
+        },
+        "soil_moisture_raw": {
+          "type": "number",
+          "description": "Raw analog value from the soil moisture sensor."
         }
       },
       "required": [
-        "id",
-        "username",
-        "email",
-        "registrationDate"
+        "datetime",
+        "temperature",
+        "humidity",
+        "soil_moisture_percent",
+        "soil_moisture_raw"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
@@ -44,40 +76,36 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "UserProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information. This is a private data collection owned by the user.",
+          "description": "Stores public user profile information. This is a private data collection owned by the user.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier for the user, matching the Firebase Auth UID."
             }
           ]
         }
       },
       {
-        "path": "/users/{userId}/sensor_data/{sensorDataId}",
+        "path": "/sensor_logs/{logId}",
         "definition": {
           "entityName": "sensor_data",
           "schema": {
             "$ref": "#/backend/entities/sensor_data"
           },
-          "description": "Stores sensor data associated with a specific user. This collection is owned by the user, identified by the 'userId' path parameter.",
+          "description": "Stores sensor data logs. This collection is publicly readable but write access should be secured to trusted devices.",
           "params": [
             {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "sensorDataId",
-              "description": "The unique identifier for the sensor data document."
+              "name": "logId",
+              "description": "The unique identifier for the sensor log entry, often a timestamp."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support user authentication and store sensor data for the EnviroCrop Analyzer application. It prioritizes authorization independence by using path-based ownership for user data. The `/users/{userId}` collection stores user profiles. The `/users/{userId}/sensor_data/{sensorDataId}` collection stores sensor data associated with each user. This structure ensures that access to sensor data is restricted to the owning user, simplifying security rules and enabling atomic operations. This also allows for QAPs on the data. There is no mixing of data, so secure list operations are simplified. User roles are managed through Firebase Authentication, so no custom claims are needed in the database. The timestamps from sensor readings will be secured through validation rules."
+    "reasoning": "The Firestore data structure supports user profiles and sensor data logging. The `/users/{userId}` collection stores user-specific information, secured by user ID. The `/sensor_logs/{logId}` collection is designed for high-frequency writes from IoT devices and is structured for efficient querying of time-series data. Access control will be managed via Firestore Security Rules, ensuring users can only access their own profile, while sensor data write access is restricted."
   }
 }
