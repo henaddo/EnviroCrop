@@ -24,6 +24,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchData = useCallback(async () => {
     const url = `https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json`;
+    setConnectionStatus('connecting');
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -41,21 +42,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         
         setSensorData(dataArray);
         setConnectionStatus('connected');
+      } else {
+        // If data is null or empty, consider it connected but with no data.
+        setSensorData([]);
+        setConnectionStatus('connected');
       }
     } catch (error) {
       console.error("Failed to fetch data:", error);
       setConnectionStatus('error');
       toast({
           title: "Connection Failed",
-          description: "Could not fetch data. Check the Firebase URL and database rules.",
+          description: "Could not fetch data. Please check your network and the Firebase URL.",
           variant: "destructive",
       })
     }
   }, [toast]);
 
   useEffect(() => {
-    setConnectionStatus('connecting');
-    fetchData();
+    fetchData(); // Initial fetch
     const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
 
     return () => clearInterval(interval);
@@ -70,7 +74,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const itemDate = new Date(item.datetime);
       if (dateRange.from && itemDate < dateRange.from) return false;
       if (dateRange.to) {
-        // Include the full day of the 'to' date
         const toDate = new Date(dateRange.to);
         toDate.setHours(23, 59, 59, 999);
         if (itemDate > toDate) return false;
