@@ -24,7 +24,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchData = useCallback(async () => {
     const url = `https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json`;
-    setConnectionStatus('connecting');
+    // We only want to show connecting on the initial load.
+    if (connectionStatus !== 'connected' && connectionStatus !== 'error') {
+      setConnectionStatus('connecting');
+    }
+
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -55,7 +59,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           variant: "destructive",
       })
     }
-  }, [toast]);
+  }, [toast, connectionStatus]);
 
   useEffect(() => {
     fetchData(); // Initial fetch
