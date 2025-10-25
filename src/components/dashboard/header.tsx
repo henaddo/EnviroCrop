@@ -1,7 +1,7 @@
 
 "use client"
 
-import React from "react"
+import React, { useState, useEffect } from "react"
 import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff } from "lucide-react"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
@@ -42,6 +42,29 @@ const ConnectionStatusIndicator = () => {
     </div>
   )
 }
+
+const CurrentDateTime = () => {
+  const [dateTime, setDateTime] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setDateTime(new Date());
+    const timer = setInterval(() => {
+      setDateTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!dateTime) {
+    return null;
+  }
+
+  return (
+    <div className="hidden items-center gap-2 text-sm font-medium text-muted-foreground lg:flex">
+      <span>{format(dateTime, "PPP")}</span>
+      <span className="font-bold">{format(dateTime, "p")}</span>
+    </div>
+  );
+};
 
 const DateRangePicker = () => {
   const { dateRange, setDateRange } = useAppContext()
@@ -116,7 +139,8 @@ export default function DashboardHeader() {
     <header className="no-print sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
       <Logo />
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-4">
+            <CurrentDateTime />
             <ConnectionStatusIndicator />
         </div>
         <div className="hidden lg:flex items-center gap-2">
