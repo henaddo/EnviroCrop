@@ -11,7 +11,7 @@ import { Leaf, Thermometer, Droplets, Database } from 'lucide-react';
 
 const DashboardContent = () => {
   const { filteredData } = useAppContext();
-  const latestData = filteredData?.[0];
+  const latestData = filteredData && filteredData.length > 0 ? filteredData[0] : undefined;
 
   const statCards = [
     {
