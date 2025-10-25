@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { SensorData, ConnectionStatus } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
@@ -22,49 +22,44 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
+  const fetchData = useCallback(async () => {
+    const url = `https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json`;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      
+      if (data) {
+        const dataArray: SensorData[] = Object.keys(data)
+          .map(key => ({
+            id: key,
+            ...data[key],
+          }))
+          .sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime());
+        
+        setSensorData(dataArray);
+        setConnectionStatus('connected');
+      }
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+      setConnectionStatus('error');
+      toast({
+          title: "Connection Failed",
+          description: "Could not fetch data. Check the Firebase URL and database rules.",
+          variant: "destructive",
+      })
+    }
+  }, [toast]);
+
   useEffect(() => {
     setConnectionStatus('connecting');
-
-    const fetchData = async () => {
-      const url = `https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json`;
-      try {
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
-        
-        if (data) {
-          const dataArray: SensorData[] = Object.keys(data)
-            .map(key => ({
-              id: key,
-              ...data[key],
-            }))
-            .sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime());
-          
-          setSensorData(dataArray);
-          if (connectionStatus !== 'connected') {
-            setConnectionStatus('connected');
-          }
-        }
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
-        if (connectionStatus !== 'error') {
-            setConnectionStatus('error');
-            toast({
-                title: "Connection Failed",
-                description: "Could not fetch data. Check the Firebase URL and database rules.",
-                variant: "destructive",
-            })
-        }
-      }
-    };
-
     fetchData();
     const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
 
     return () => clearInterval(interval);
-  }, []); // Removed dependencies to avoid re-triggering on status change
+  }, [fetchData]);
 
   const filteredData = useMemo(() => {
     if (!sensorData) return null;
