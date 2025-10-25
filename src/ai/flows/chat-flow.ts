@@ -11,14 +11,14 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const AnswerQuestionInputSchema = z.object({
+const AnswerQuestionInputSchema = z.object({
   question: z.string().describe('The question from the user.'),
   sensorData: z.string().describe('A JSON string representing an array of sensor data objects.'),
 });
 
 export type AnswerQuestionInput = z.infer<typeof AnswerQuestionInputSchema>;
 
-export async function answerQuestion(input: AnswerQuestionInput): Promise<string> {
+export async function answerQuestion(input: AnswerQuestion_Input): Promise<string> {
   return await chatFlow(input);
 }
 
@@ -49,3 +49,10 @@ const chatFlow = ai.defineFlow(
     return output!;
   }
 );
+
+// This is a temporary workaround to satisfy the "use server" constraint.
+// The type is defined here to be used in the exported async function.
+type AnswerQuestion_Input = {
+    question: string;
+    sensorData: string;
+};
