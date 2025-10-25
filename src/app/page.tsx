@@ -7,10 +7,15 @@ import SoilMoistureChart from '@/components/dashboard/soil-moisture-chart';
 import TempHumidityChart from '@/components/dashboard/temp-humidity-chart';
 import DataTable from '@/components/dashboard/data-table';
 import { Leaf, Thermometer, Droplets, Database } from 'lucide-react';
+import { useEffect } from 'react';
 
 const DashboardContent = () => {
-  const { filteredData } = useAppContext();
+  const { filteredData, connectToFirebase } = useAppContext();
   const latestData = filteredData?.[0];
+
+  useEffect(() => {
+    connectToFirebase();
+  }, [connectToFirebase]);
 
   const statCards = [
     {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { SensorData, ConnectionStatus } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
@@ -19,34 +19,36 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [firebaseProjectId, setFirebaseProjectId] = useState<string>('');
+  const [firebaseProjectId, setFirebaseProjectId] = useState<string>('envirocrop-analyzer');
   const [sensorData, setSensorData] = useState<SensorData[] | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
-  const connectToFirebase = () => {
+  const connectToFirebase = useCallback(() => {
     if (!firebaseProjectId) {
         toast({
             title: "Error",
-            description: "Please enter a Firebase Project ID.",
+            description: "Firebase Project ID is not set.",
             variant: "destructive",
         })
       return;
     }
+    if (connectionStatus === 'connecting' || connectionStatus === 'connected') {
+        return;
+    }
     setConnectionStatus('connecting');
-    // The useEffect will handle the actual fetching
-  };
+  }, [firebaseProjectId, connectionStatus, toast]);
 
   useEffect(() => {
-    if (connectionStatus !== 'connecting' && connectionStatus !== 'connected') {
+    if (connectionStatus !== 'connecting') {
       return;
     }
 
     const fetchData = async () => {
       if (!firebaseProjectId) return;
 
-      const url = `https:////${firebaseProjectId}-default-rtdb.firebaseio.com/sensor_data.json`;
+      const url = `https://${firebaseProjectId}-default-rtdb.firebaseio.com/sensor_data.json`;
       try {
         const response = await fetch(url);
         if (!response.ok) {
