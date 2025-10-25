@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account within the EnviroCrop Analyzer application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username for the user account."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address for the user account.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time when the user account was registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "registrationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. This is a private data collection owned by the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/sensor_data/{sensorDataId}",
+        "definition": {
+          "entityName": "sensor_data",
+          "schema": {
+            "$ref": "#/backend/entities/sensor_data"
+          },
+          "description": "Stores sensor data associated with a specific user. This collection is owned by the user, identified by the 'userId' path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "sensorDataId",
+              "description": "The unique identifier for the sensor data document."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support user authentication and store sensor data for the EnviroCrop Analyzer application. It prioritizes authorization independence by using path-based ownership for user data. The `/users/{userId}` collection stores user profiles. The `/users/{userId}/sensor_data/{sensorDataId}` collection stores sensor data associated with each user. This structure ensures that access to sensor data is restricted to the owning user, simplifying security rules and enabling atomic operations. This also allows for QAPs on the data. There is no mixing of data, so secure list operations are simplified. User roles are managed through Firebase Authentication, so no custom claims are needed in the database. The timestamps from sensor readings will be secured through validation rules."
+  }
+}
