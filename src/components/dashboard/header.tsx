@@ -1,9 +1,9 @@
 
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, LogOut, User, Settings, Moon, Sun } from "lucide-react"
+import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, LogOut, User, Settings, Moon, Sun, Bell } from "lucide-react"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
 
@@ -190,6 +190,42 @@ const UserProfileButton = () => {
     );
 };
 
+const TemperatureAlert = () => {
+  const { filteredData } = useAppContext();
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isHighTemp, setIsHighTemp] = useState(false);
+
+  useEffect(() => {
+    const latestData = filteredData.length > 0 ? filteredData[0] : undefined;
+    if (latestData && latestData.temperature > 30) {
+      if (!isHighTemp) {
+        setIsHighTemp(true);
+        audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
+      }
+    } else {
+      if (isHighTemp) {
+        setIsHighTemp(false);
+        if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+        }
+      }
+    }
+  }, [filteredData, isHighTemp]);
+  
+  return (
+    <>
+      <audio ref={audioRef} src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" loop />
+      {isHighTemp && (
+        <div className="flex items-center gap-2 text-destructive animate-pulse">
+            <Bell className="h-5 w-5" />
+            <span className="hidden font-semibold md:inline">High Temp!</span>
+        </div>
+      )}
+    </>
+  );
+};
+
 
 export default function DashboardHeader() {
   const {
@@ -227,6 +263,7 @@ export default function DashboardHeader() {
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
         <div className="ml-auto flex items-center gap-4">
             <CurrentDateTime />
+            <TemperatureAlert />
             <ConnectionStatusIndicator />
         </div>
         <div className="hidden lg:flex items-center gap-2">
