@@ -23,49 +23,47 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
 
   const fetchData = useCallback(async () => {
-    const url = `https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json`;
-    // We only want to show connecting on the initial load.
-    if (connectionStatus !== 'connected' && connectionStatus !== 'error') {
-      setConnectionStatus('connecting');
+    // Only show initial connecting state, not for subsequent polls
+    if (connectionStatus === 'connecting') {
+       // stays connecting
+    } else if (connectionStatus === 'error') {
+      setConnectionStatus('connecting'); // re-attempt connection
     }
 
     try {
-      const response = await fetch(url);
+      const response = await fetch('https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json');
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Network response was not ok: ${response.statusText}`);
       }
       const data = await response.json();
-      
+
       if (data) {
-        const dataArray: SensorData[] = Object.keys(data)
-          .map(key => ({
-            id: key,
-            ...data[key],
-          }))
-          .sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime());
-        
-        setSensorData(dataArray);
+        const transformedData: SensorData[] = Object.keys(data).map(key => ({
+          id: key,
+          ...data[key]
+        })).sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime());
+        setSensorData(transformedData);
         setConnectionStatus('connected');
       } else {
         setSensorData([]);
-        setConnectionStatus('connected');
+        setConnectionStatus('connected'); // Connected, but no data
       }
     } catch (error) {
-      console.error("Failed to fetch data:", error);
+      console.error("Failed to fetch sensor data:", error);
       setConnectionStatus('error');
       toast({
-          title: "Connection Failed",
-          description: "Could not fetch data. Please check your network and the Firebase URL.",
-          variant: "destructive",
-      })
+        title: "Connection Error",
+        description: "Could not fetch data from Firebase. Please check the URL and your connection.",
+        variant: "destructive",
+      });
     }
   }, [toast, connectionStatus]);
 
   useEffect(() => {
     fetchData(); // Initial fetch
-    const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
+    const intervalId = setInterval(fetchData, 5000); // Poll every 5 seconds
 
-    return () => clearInterval(interval);
+    return () => clearInterval(intervalId); // Cleanup interval on component unmount
   }, [fetchData]);
 
   const filteredData = useMemo(() => {
