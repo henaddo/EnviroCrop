@@ -2,7 +2,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, MessageSquare, User } from "lucide-react"
+import { Calendar as CalendarIcon, Download, Printer, Wifi, WifiOff, LogOut, User } from "lucide-react"
 import { format } from "date-fns"
 import type { DateRange } from "react-day-picker"
 
@@ -14,6 +14,18 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Logo } from "@/components/logo"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
+import { getAuth, signOut } from "firebase/auth"
+import { useUser } from "@/firebase"
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
 
 const ConnectionStatusIndicator = () => {
   const { connectionStatus } = useAppContext()
@@ -108,6 +120,65 @@ const DateRangePicker = () => {
   )
 }
 
+const UserProfileButton = () => {
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handleSignOut = async () => {
+        const auth = getAuth();
+        try {
+            await signOut(auth);
+            toast({
+                title: "Signed Out",
+                description: "You have been successfully signed out.",
+            });
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: "Failed to sign out.",
+                variant: "destructive",
+            });
+        }
+    };
+
+    const getInitials = (name: string | null | undefined) => {
+        if (!name) return 'U';
+        const names = name.split(' ');
+        if (names.length > 1) {
+            return names[0].charAt(0) + names[names.length - 1].charAt(0);
+        }
+        return name.charAt(0);
+    }
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
+            <Avatar>
+                {user?.photoURL ? (
+                    <AvatarImage src={user.photoURL} alt={user.displayName || 'User'} />
+                ) : (
+                  <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                )}
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>{user?.displayName || 'My Account'}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>Profile</DropdownMenuItem>
+          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={handleSignOut}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+};
+
+
 export default function DashboardHeader() {
   const {
     filteredData,
@@ -151,12 +222,7 @@ export default function DashboardHeader() {
             <Button variant="outline" size="icon" onClick={handlePrint} aria-label="Print Data">
                 <Printer className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" aria-label="Messages">
-              <MessageSquare className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="icon" aria-label="Authentication">
-              <User className="h-4 w-4" />
-            </Button>
+            <UserProfileButton />
         </div>
       </div>
        <div className="flex lg:hidden items-center gap-2">
@@ -166,13 +232,13 @@ export default function DashboardHeader() {
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-2">
+            <PopoverContent className="w-auto p-2" align="end">
                 <div className="flex flex-col gap-2">
                     <DateRangePicker />
                     <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4"/> Export</Button>
                     <Button variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print</Button>
-                    <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4"/> Messages</Button>
-                    <Button variant="outline"><User className="mr-2 h-4 w-4"/> Authenticate</Button>
+                    <div className="border-t my-2"></div>
+                    <UserProfileButton />
                 </div>
             </PopoverContent>
          </Popover>
