@@ -8,6 +8,7 @@ import SoilMoistureChart from '@/components/dashboard/soil-moisture-chart';
 import TempHumidityChart from '@/components/dashboard/temp-humidity-chart';
 import DataTable from '@/components/dashboard/data-table';
 import { Leaf, Thermometer, Droplets, Database } from 'lucide-react';
+import AIChat from '@/components/dashboard/ai-chat';
 
 const DashboardContent = () => {
   const { filteredData, connectionStatus } = useAppContext();
@@ -72,6 +73,7 @@ const DashboardContent = () => {
         </div>
         <DataTable />
       </main>
+      <AIChat sensorData={filteredData} />
     </div>
   );
 }
