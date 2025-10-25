@@ -12,34 +12,21 @@ interface AppContextType {
   connectionStatus: ConnectionStatus;
   dateRange: DateRange | undefined;
   setDateRange: (range: DateRange | undefined) => void;
-  connectToFirebase: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const firebaseProjectId = 'envirocrop-analyzer';
   const [sensorData, setSensorData] = useState<SensorData[] | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
-  const connectToFirebase = useCallback(() => {
-    if (connectionStatus === 'connecting' || connectionStatus === 'connected') {
-        return;
-    }
-    setConnectionStatus('connecting');
-  }, [connectionStatus]);
-
   useEffect(() => {
-    if (connectionStatus !== 'connecting') {
-      return;
-    }
+    setConnectionStatus('connecting');
 
     const fetchData = async () => {
-      if (!firebaseProjectId) return;
-
-      const url = `https://${firebaseProjectId}-default-rtdb.firebaseio.com/sensor_data.json`;
+      const url = `https://envirocrop-analyzer-default-rtdb.firebaseio.com/sensor_data.json`;
       try {
         const response = await fetch(url);
         if (!response.ok) {
@@ -56,22 +43,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             .sort((a, b) => new Date(b.datetime).getTime() - new Date(a.datetime).getTime());
           
           setSensorData(dataArray);
-          if (connectionStatus === 'connecting') {
+          if (connectionStatus !== 'connected') {
             setConnectionStatus('connected');
-            toast({
-                title: "Success",
-                description: "Connected to Firebase Realtime Database.",
-            })
           }
         }
       } catch (error) {
         console.error("Failed to fetch data:", error);
-        setConnectionStatus('error');
-        toast({
-            title: "Connection Failed",
-            description: "Could not fetch data. Check project ID and database rules.",
-            variant: "destructive",
-        })
+        if (connectionStatus !== 'error') {
+            setConnectionStatus('error');
+            toast({
+                title: "Connection Failed",
+                description: "Could not fetch data. Check the Firebase URL and database rules.",
+                variant: "destructive",
+            })
+        }
       }
     };
 
@@ -79,7 +64,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
 
     return () => clearInterval(interval);
-  }, [connectionStatus, firebaseProjectId, toast]);
+  }, [connectionStatus, toast]);
 
   const filteredData = useMemo(() => {
     if (!sensorData) return null;
@@ -100,7 +85,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [sensorData, dateRange]);
 
   const value = {
-    connectToFirebase,
     sensorData,
     filteredData,
     connectionStatus,

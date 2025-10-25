@@ -1,3 +1,4 @@
+
 "use client";
 
 import { AppProvider, useAppContext } from '@/context/AppContext';
@@ -7,15 +8,10 @@ import SoilMoistureChart from '@/components/dashboard/soil-moisture-chart';
 import TempHumidityChart from '@/components/dashboard/temp-humidity-chart';
 import DataTable from '@/components/dashboard/data-table';
 import { Leaf, Thermometer, Droplets, Database } from 'lucide-react';
-import { useEffect } from 'react';
 
 const DashboardContent = () => {
-  const { filteredData, connectToFirebase } = useAppContext();
+  const { filteredData } = useAppContext();
   const latestData = filteredData?.[0];
-
-  useEffect(() => {
-    connectToFirebase();
-  }, [connectToFirebase]);
 
   const statCards = [
     {
