@@ -6,39 +6,29 @@ import { SensorData, ConnectionStatus } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
 
 interface AppContextType {
-  firebaseProjectId: string;
-  setFirebaseProjectId: (id: string) => void;
-  connectToFirebase: () => void;
   sensorData: SensorData[] | null;
   filteredData: SensorData[] | null;
   connectionStatus: ConnectionStatus;
   dateRange: DateRange | undefined;
   setDateRange: (range: DateRange | undefined) => void;
+  connectToFirebase: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [firebaseProjectId, setFirebaseProjectId] = useState<string>('envirocrop-analyzer');
+  const firebaseProjectId = 'envirocrop-analyzer';
   const [sensorData, setSensorData] = useState<SensorData[] | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
   const connectToFirebase = useCallback(() => {
-    if (!firebaseProjectId) {
-        toast({
-            title: "Error",
-            description: "Firebase Project ID is not set.",
-            variant: "destructive",
-        })
-      return;
-    }
     if (connectionStatus === 'connecting' || connectionStatus === 'connected') {
         return;
     }
     setConnectionStatus('connecting');
-  }, [firebaseProjectId, connectionStatus, toast]);
+  }, [connectionStatus]);
 
   useEffect(() => {
     if (connectionStatus !== 'connecting') {
@@ -109,8 +99,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [sensorData, dateRange]);
 
   const value = {
-    firebaseProjectId,
-    setFirebaseProjectId,
     connectToFirebase,
     sensorData,
     filteredData,
