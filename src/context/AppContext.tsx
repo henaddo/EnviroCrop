@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { SensorData, ConnectionStatus } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
@@ -64,7 +64,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const interval = setInterval(fetchData, 5000); // Poll every 5 seconds
 
     return () => clearInterval(interval);
-  }, [connectionStatus, toast]);
+  }, []); // Removed dependencies to avoid re-triggering on status change
 
   const filteredData = useMemo(() => {
     if (!sensorData) return null;
